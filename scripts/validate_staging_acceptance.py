@@ -73,7 +73,11 @@ def validate(packet, zip_file=None, expected_commit=None):
     if expected_commit and commit != expected_commit:
         errors.append('Receipt commit does not equal expected commit')
     if zip_file is not None:
-        actual = hashlib.sha256(Path(zip_file).read_bytes()).hexdigest()
+        sha256 = hashlib.sha256()
+        with Path(zip_file).open('rb') as stream:
+            for chunk in iter(lambda: stream.read(1024 * 1024), b''):
+                sha256.update(chunk)
+        actual = sha256.hexdigest()
         if digest != actual:
             errors.append('Receipt theme_sha256 does not match exact tested ZIP')
     url = packet.get('staging_url', '')
