@@ -78,7 +78,11 @@ def build_zip(dest: Path, mapping: dict[str, bytes]) -> str:
             for name, data in mapping.items():
                 if z.read(name) != data:
                     raise ValueError(f'Archive byte mismatch: {name}')
-        digest = hashlib.sha256(temporary.read_bytes()).hexdigest()
+        sha256 = hashlib.sha256()
+        with temporary.open('rb') as stream:
+            for chunk in iter(lambda: stream.read(1024 * 1024), b''):
+                sha256.update(chunk)
+        digest = sha256.hexdigest()
         os.chmod(temporary, 0o644)
         os.replace(temporary, dest)
         return digest
