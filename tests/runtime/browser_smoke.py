@@ -18,7 +18,7 @@ ASSET_EXTENSIONS = ('.css', '.js', '.mjs', '.png', '.jpg', '.jpeg', '.webp', '.g
                     '.svg', '.woff', '.woff2', '.ttf', '.ico')
 
 
-def assert_no_php_diagnostics(markup, path):
+def assert_no_php_diagnostics(markup, path='<fixture>'):
     match = PHP_DIAGNOSTIC.search(markup)
     if match:
         # Disposable CI fixtures only; print a bounded single-line diagnostic
