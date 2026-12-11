@@ -11,15 +11,22 @@ WOO = os.environ.get('ENABLE_WOO', '0') == '1'
 ENGINES = tuple(x.strip() for x in os.environ.get('BROWSER_ENGINES', 'chromium').split(',') if x.strip())
 
 PHP_DIAGNOSTIC = re.compile(
-    r'(?:<b>\s*)?(?:PHP\s+)?(?:Warning|Notice|Deprecated|Fatal error|Parse error)'
-    r'(?:\s*</b>)?\s*:', re.I
+    # PHP emits a standalone diagnostic label followed by its message.
+    # A minified WooCommerce CSS class like __notice:has(...) is not PHP output.
+    r'(?<![\w-])(?:<b>\s*)?(?:PHP\s+)?(?:Warning|Notice|Deprecated|Fatal error|Parse error)'
+    r'(?:\s*</b>)?\s*:(?=\s|<|&nbsp;|$)', re.I
 )
 ASSET_EXTENSIONS = ('.css', '.js', '.mjs', '.png', '.jpg', '.jpeg', '.webp', '.gif',
                     '.svg', '.woff', '.woff2', '.ttf', '.ico')
 
 
-def assert_no_php_diagnostics(markup):
-    assert PHP_DIAGNOSTIC.search(markup) is None, 'PHP debug diagnostic leaked into frontend HTML'
+def assert_no_php_diagnostics(markup, path='<fixture>'):
+    match = PHP_DIAGNOSTIC.search(markup)
+    if match:
+        # Disposable CI fixtures only; print a bounded single-line diagnostic
+        # so a real PHP warning can be distinguished from a regex false positive.
+        context = ' '.join(markup[max(0, match.start() - 40):match.end() + 180].split())
+        raise AssertionError(f'{path}: PHP debug diagnostic leaked into frontend HTML: {context!r}')
 
 
 def asset_request(url):
@@ -39,7 +46,7 @@ def verify(page, path, status=200, includes=()):
         assert expected in text, f'{path}: missing fixture text {expected!r}'
     assert page.locator('link[rel="canonical"]').count() <= 1, f'{path}: duplicate canonicals'
     assert 'There has been a critical error' not in text
-    assert_no_php_diagnostics(page.content())
+    assert_no_php_diagnostics(page.content(), path)
 
 
 def check_engine(browser, name):

@@ -11,3 +11,12 @@ node_modules/
 .venv/
 
 reports/
+
+# Additional local-only credential, dependency and log protections
+.envrc
+vendor/
+logs/
+.secrets/
+auth.json
+composer-auth.json
+credentials.local.json
