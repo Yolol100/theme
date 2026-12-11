@@ -65,6 +65,16 @@ class ThemeTests(unittest.TestCase):
         with self.assertRaises(AssertionError):
             module.assert_no_php_diagnostics('PHP Warning: test in test.php on line 1')
         module.assert_no_php_diagnostics('<p>Regular sample page content</p>')
+        module.assert_no_php_diagnostics('<style>._173ad03087dbb509__notice:has(.description){display:block}.notice:hover{color:red}</style>')
+        for diagnostic in (
+            '<b>Notice</b>: Undefined index in test.php on line 1',
+            'PHP Deprecated: obsolete method in test.php on line 1',
+            '<style>/* PHP Warning: actual failure in test.php */</style>',
+            '<b>Fatal error</b>: Uncaught exception',
+            'Parse error: syntax error',
+        ):
+            with self.subTest(diagnostic=diagnostic), self.assertRaises(AssertionError):
+                module.assert_no_php_diagnostics(diagnostic, '/cart/')
         self.assertTrue(module.asset_request('http://localhost:8080/wp-content/uploads/missing.png'))
         self.assertTrue(module.asset_request('http://localhost:8080/wp-includes/js/core.js?v=1'))
         self.assertFalse(module.asset_request('http://localhost:8080/non-existent-page/'))

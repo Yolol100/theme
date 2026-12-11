@@ -11,8 +11,10 @@ WOO = os.environ.get('ENABLE_WOO', '0') == '1'
 ENGINES = tuple(x.strip() for x in os.environ.get('BROWSER_ENGINES', 'chromium').split(',') if x.strip())
 
 PHP_DIAGNOSTIC = re.compile(
-    r'(?:<b>\s*)?(?:PHP\s+)?(?:Warning|Notice|Deprecated|Fatal error|Parse error)'
-    r'(?:\s*</b>)?\s*:', re.I
+    # PHP emits a standalone diagnostic label followed by its message.
+    # A minified WooCommerce CSS class like __notice:has(...) is not PHP output.
+    r'(?<![\w-])(?:<b>\s*)?(?:PHP\s+)?(?:Warning|Notice|Deprecated|Fatal error|Parse error)'
+    r'(?:\s*</b>)?\s*:(?=\s|<|&nbsp;|$)', re.I
 )
 ASSET_EXTENSIONS = ('.css', '.js', '.mjs', '.png', '.jpg', '.jpeg', '.webp', '.gif',
                     '.svg', '.woff', '.woff2', '.ttf', '.ico')
