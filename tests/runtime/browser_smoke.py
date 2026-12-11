@@ -18,8 +18,13 @@ ASSET_EXTENSIONS = ('.css', '.js', '.mjs', '.png', '.jpg', '.jpeg', '.webp', '.g
                     '.svg', '.woff', '.woff2', '.ttf', '.ico')
 
 
-def assert_no_php_diagnostics(markup):
-    assert PHP_DIAGNOSTIC.search(markup) is None, 'PHP debug diagnostic leaked into frontend HTML'
+def assert_no_php_diagnostics(markup, path):
+    match = PHP_DIAGNOSTIC.search(markup)
+    if match:
+        # Disposable CI fixtures only; print a bounded single-line diagnostic
+        # so a real PHP warning can be distinguished from a regex false positive.
+        context = ' '.join(markup[max(0, match.start() - 40):match.end() + 180].split())
+        raise AssertionError(f'{path}: PHP debug diagnostic leaked into frontend HTML: {context!r}')
 
 
 def asset_request(url):
@@ -39,7 +44,7 @@ def verify(page, path, status=200, includes=()):
         assert expected in text, f'{path}: missing fixture text {expected!r}'
     assert page.locator('link[rel="canonical"]').count() <= 1, f'{path}: duplicate canonicals'
     assert 'There has been a critical error' not in text
-    assert_no_php_diagnostics(page.content())
+    assert_no_php_diagnostics(page.content(), path)
 
 
 def check_engine(browser, name):
