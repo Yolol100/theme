@@ -257,7 +257,7 @@ class ThemeTests(unittest.TestCase):
         for name in ('ci.yml', 'wordpress-runtime.yml'):
             data=(ROOT/'.github'/'workflows'/name).read_text()
             self.assertIn('actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd',data)
-            self.assertIn('actions/setup-python@83679a892e2d95755f2dac6acb0bfd1e9ac5d548',data)
+            self.assertIn('actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0',data)
             self.assertNotIn('actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683',data)
             self.assertNotIn('actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065',data)
 
