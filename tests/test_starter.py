@@ -256,7 +256,7 @@ class ThemeTests(unittest.TestCase):
         """Avoid deprecated GitHub Actions Node 20 execution and mutable refs."""
         for name in ('ci.yml', 'wordpress-runtime.yml'):
             data=(ROOT/'.github'/'workflows'/name).read_text()
-            self.assertIn('actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd',data)
+            self.assertIn('actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1',data)
             self.assertIn('actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0',data)
             self.assertNotIn('actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683',data)
             self.assertNotIn('actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065',data)
@@ -287,9 +287,9 @@ class ThemeTests(unittest.TestCase):
         runner=(ROOT/'tests/runtime/run.sh').read_text()
         self.assertIn('needs: package',flow)
         self.assertIn('name: runtime-release',flow)
-        self.assertIn('actions/download-artifact@70fc10c6e5e1ce46ad2ea6f2b72d43f7d47b13c3',flow)
-        self.assertIn('actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f',flow)
-        self.assertIn('actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f',src)
+        self.assertIn('actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333',flow)
+        self.assertIn('actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9',flow)
+        self.assertIn('actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9',src)
         self.assertIn('sha256sum --check SHA256SUMS.txt',runner)
         self.assertNotIn('python3 scripts/package.py',runner)
         self.assertIn("php: '8.4'",flow)
